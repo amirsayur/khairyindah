@@ -1,0 +1,2 @@
+window.POLAROID_LIST = [
+];
