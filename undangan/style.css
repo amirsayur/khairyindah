@@ -1,0 +1,2135 @@
+:root {
+  --plum-light: #583146;
+  --plum-base: #442536;
+  --plum-dark: #2a1521;
+  --cream: #f5eee4;
+  --cream-soft: rgba(245, 238, 228, 0.72);
+  --gold-muted: rgba(233, 214, 190, 0.85);
+  --blush-ink: #fcd9ee;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--plum-base);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  overflow: hidden;
+}
+
+/* Scroll dibuka hanya setelah amplop terbuka penuh */
+html.is-scroll-unlocked {
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.is-scroll-unlocked body {
+  height: auto;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* Tahan scroll halaman saat kartu organza full-screen sedang dibuka */
+html.is-lightbox-open,
+html.is-lightbox-open body {
+  overflow: hidden !important;
+}
+
+.scene {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
+  background-color: var(--plum-base);
+  overflow: hidden;
+}
+
+/* Lepas clipping saat amplop terbuka agar drop-shadow bawah tidak terpotong garis lurus */
+.scene.is-opened {
+  overflow: visible;
+}
+
+/* Header & footer framing for closed envelope state */
+.invite-header,
+.invite-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.invite-header {
+  top: max(6svh, 28px);
+}
+
+.invite-header .eyebrow {
+  font-size: clamp(10px, 2.5vw, 12px);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--cream-soft);
+  margin-bottom: 6px;
+}
+
+.invite-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: clamp(30px, 7.2vw, 48px);
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  color: var(--cream);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.28);
+}
+
+.invite-footer {
+  bottom: max(6svh, 28px);
+}
+
+.invite-footer .date {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(18px, 4.4vw, 24px);
+  letter-spacing: 0.14em;
+  color: var(--gold-muted);
+  margin-bottom: 8px;
+}
+
+.invite-footer .hint {
+  font-size: clamp(10px, 2.5vw, 12px);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--cream-soft);
+  animation: softPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes softPulse {
+  0%, 100% { opacity: 0.52; }
+  50% { opacity: 0.95; }
+}
+
+.scene.is-opened .invite-header {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+
+.scene.is-opened .invite-footer {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* Subtle now-playing pill on top-left mirroring Close Envelope */
+.now-playing {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(18px, env(safe-area-inset-left));
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  max-width: min(56vw, 280px);
+  border: 1px solid rgba(245, 238, 228, 0.32);
+  background: rgba(42, 21, 33, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--cream);
+  border-radius: 999px;
+  overflow: hidden;
+  transition: background 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+}
+
+.now-playing[hidden] {
+  display: none;
+}
+
+.np-toggle,
+.np-next {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: 'Montserrat', sans-serif;
+  cursor: pointer;
+}
+
+.np-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 10px 9px 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.np-icon {
+  flex-shrink: 0;
+  color: var(--gold-muted);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.now-playing.is-playing .np-icon {
+  animation: notePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes notePulse {
+  0%, 100% { opacity: 0.65; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+.np-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.np-next {
+  flex-shrink: 0;
+  padding: 9px 12px 9px 8px;
+  border-left: 1px solid rgba(245, 238, 228, 0.2);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--cream-soft);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.np-toggle:hover,
+.np-next:hover {
+  background: rgba(88, 49, 70, 0.65);
+  color: var(--cream);
+}
+
+/* Reset / Close button shown after assets start appearing */
+.close-btn {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 80;
+  appearance: none;
+  border: 1px solid rgba(245, 238, 228, 0.32);
+  background: rgba(42, 21, 33, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.25s ease;
+}
+
+.close-btn:hover {
+  background: rgba(88, 49, 70, 0.8);
+}
+
+.scene.is-assets-visible .close-btn {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition: opacity 0.35s ease 0.1s, transform 0.35s ease 0.1s, background 0.25s ease;
+}
+
+/* Exact 768 x 1024 stage locking all envelope PNGs & collage props pixel-for-pixel */
+.envelope-stage {
+  position: relative;
+  z-index: 5;
+  width: min(80vw, 520px, calc(86svh * 768 / 1024));
+  aspect-ratio: 768 / 1024;
+  transform: translateY(-9%);
+  transition: transform 0.86s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: visible;
+}
+
+/* Opened visible bounds span x=[-6.0%, +110.3%], y=[-17.6%, +86.8%] -> center (52.1%, 34.6%) */
+.scene.is-opened .envelope-stage {
+  transform: translate(-2.1%, 15.4%);
+}
+
+/* Shared full-canvas layer alignment (768 x 1024) */
+.env-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* =====================================================================
+   STAGE 1 (.is-opened): Envelope opens completely (finishes at ~0.90s)
+   ===================================================================== */
+
+/* Layer 1 (BACK, z-index: 10): Rose-embossed liner & open top flap */
+/* Filter dipisah ke wrapper agar clip-path tidak memotong tepi drop-shadow */
+.layer-back-body-wrap {
+  z-index: 10;
+  filter: drop-shadow(0 26px 44px rgba(15, 6, 11, 0.45));
+}
+
+.layer-back-body {
+  z-index: 10;
+  clip-path: inset(41.40% 0% 0% 0%);
+  opacity: 0;
+  transition: opacity 0.28s ease 0.06s;
+}
+
+.layer-back-flap {
+  z-index: 10;
+  clip-path: inset(0% 0% 58.35% 0%);
+  transform-origin: 50% 41.5039%;
+  opacity: 0;
+  transform: perspective(1200px) rotateX(-90deg);
+  backface-visibility: hidden;
+  transition:
+    transform 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.38s,
+    opacity 0.16s ease 0.36s;
+}
+
+.scene.is-opened .layer-back-body {
+  opacity: 1;
+}
+
+.scene.is-opened .layer-back-flap {
+  opacity: 1;
+  transform: perspective(1200px) rotateX(0deg);
+}
+
+/* Layers 2 & 4 (ABOVE pocket contents & green stem, z-index: 30): Left & Right flaps */
+.layer-flap-left,
+.layer-flap-right {
+  z-index: 30;
+  opacity: 0;
+  transition: opacity 0.28s ease 0.06s;
+}
+
+/* Layer 3 (ABOVE side flaps, z-index: 40): Bottom trapezoid flap */
+.layer-flap-bottom {
+  z-index: 40;
+  opacity: 0;
+  filter: drop-shadow(0 -2px 8px rgba(42, 21, 33, 0.08));
+  transition: opacity 0.28s ease 0.06s;
+}
+
+.scene.is-opened .layer-flap-left,
+.scene.is-opened .layer-flap-right,
+.scene.is-opened .layer-flap-bottom {
+  opacity: 1;
+}
+
+/* Closed envelope overlay aligned to opened body bounds (x=80..687, bottom=855) */
+.closed-wrap {
+  position: absolute;
+  left: 10.4167%;
+  width: 79.1667%;
+  bottom: 16.5039%;
+  height: 47.7539%;
+  z-index: 50;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transform-origin: 50% 100%;
+  cursor: pointer;
+  visibility: visible;
+  filter: drop-shadow(0 28px 46px rgba(15, 6, 11, 0.5));
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+    visibility 0s linear 0s;
+}
+
+.closed-wrap:focus {
+  outline: none;
+}
+
+.scene:not(.is-opened) .closed-wrap:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 8px;
+  border-radius: 4px;
+}
+
+.closed-wrap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.closed-body {
+  opacity: 1;
+  transition: opacity 0.30s ease 0.26s;
+}
+
+/* Top triangular flap including full wax seal contour */
+.closed-flap {
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 5.5%,
+    80% 26.2%,
+    70% 36.7%,
+    59.5% 51.5%,
+    59.5% 56.5%,
+    56.5% 60.5%,
+    52% 61.2%,
+    47.5% 60.5%,
+    44.8% 56.5%,
+    44.8% 51.8%,
+    30% 36.7%,
+    20% 26.3%,
+    0% 5.5%
+  );
+  transform: perspective(1200px) rotateX(0deg);
+  opacity: 1;
+  transition:
+    transform 0.42s cubic-bezier(0.45, 0, 0.75, 0.4) 0.02s,
+    opacity 0.12s ease 0.36s;
+}
+
+/* Morph closed height (489px) to opened body height (431px), then hide completely */
+.scene.is-opened .closed-wrap {
+  transform: scaleY(0.8814);
+  pointer-events: none;
+  outline: none;
+  visibility: hidden;
+  transition:
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+    visibility 0s linear 0.6s;
+}
+
+.scene.is-opened .closed-body {
+  opacity: 0;
+}
+
+.scene.is-opened .closed-flap {
+  transform: perspective(1200px) rotateX(90deg);
+  opacity: 0;
+}
+
+/* =====================================================================
+   STAGE 2 (.is-assets-visible): Assets appear AFTER envelope finishes opening
+   ===================================================================== */
+
+/* Inside pocket slot (z-index: 20)
+   Between back liner (10) and green amaranthus (28) / front flaps (30/40).
+   Clips bottom at y=83.4% (envelope base) so items emerge cleanly. */
+.inside-pocket-slot {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  clip-path: inset(-60% -60% 16.6% -60%);
+}
+
+.pocket-item {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+.pocket-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Semi-transparent organza wedding card */
+.item-card {
+  left: 24.35%;
+  top: -23.18%;
+  width: 73.05%;
+  z-index: 2;
+  filter: drop-shadow(0 18px 28px rgba(12, 4, 9, 0.42));
+  opacity: 0;
+  transform: translateY(48%) rotate(11.08deg);
+  transition:
+    transform 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.04s,
+    opacity 0.34s ease 0s;
+}
+
+/* Photostrip (tucked behind card, green amaranthus & left flap) */
+.item-photostrip {
+  left: -1.80%;
+  top: -19.71%;
+  width: 47.75%;
+  z-index: 1;
+  filter: drop-shadow(0 12px 22px rgba(12, 4, 9, 0.42));
+  opacity: 0;
+  transform: translateY(52%) rotate(0deg);
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.10s,
+    opacity 0.32s ease 0.06s;
+}
+
+/* Clips out solid background (white or black) around tilted photostrip.jpg */
+.item-photostrip img {
+  clip-path: polygon(6.3% 10.3%, 50.3% 5.6%, 93.8% 90.2%, 49.8% 94.9%);
+}
+
+/* Heart-shaped cream paper doily overlapping card base inside V-notch */
+.item-doily {
+  left: 32.07%;
+  top: 33.70%;
+  width: 34.70%;
+  z-index: 3;
+  filter: drop-shadow(0 8px 16px rgba(18, 8, 14, 0.30));
+  opacity: 0;
+  transform: translateY(46%) rotate(0.11deg);
+  transition:
+    transform 0.74s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
+    opacity 0.3s ease 0.12s;
+}
+
+.scene.is-assets-visible .item-card {
+  opacity: 1;
+  transform: translateY(0%) rotate(11.08deg);
+  pointer-events: none;
+}
+
+/* Trim transparent margin of card.png (1662x2496 -> 1514x2067) so it doesn't block photostrip clicks */
+.scene.is-assets-visible .item-card img {
+  pointer-events: auto;
+  cursor: zoom-in;
+  clip-path: inset(9.94% 4.69% 7.25% 4.21%);
+}
+
+.scene.is-assets-visible .item-card:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+.scene.is-assets-visible .item-photostrip {
+  opacity: 1;
+  transform: translateY(0%) rotate(0deg);
+}
+
+.scene.is-assets-visible .item-photostrip:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Only the clipped diagonal photo strip receives hover & click events (not empty corners) */
+.scene.is-assets-visible .item-photostrip img {
+  pointer-events: auto;
+  cursor: zoom-in;
+}
+
+.scene.is-assets-visible .item-doily {
+  opacity: 1;
+  transform: translateY(0%) rotate(0.11deg);
+}
+
+/* Accents (green amaranthus behind left flap; vinyl, pink, orchid in foreground) */
+.accent-item {
+  position: absolute;
+  display: block;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Green amaranthus (z-index: 28): flip X first, then rotate CW +5.12deg */
+.accent-green {
+  left: -37.83%;
+  top: 30.34%;
+  width: 76.36%;
+  z-index: 28;
+  filter: drop-shadow(0 14px 24px rgba(12, 4, 9, 0.42));
+  transform: translateX(-6%) rotate(3.5deg) scaleX(-1);
+  transition:
+    transform 0.76s cubic-bezier(0.22, 1, 0.36, 1) 0.26s,
+    opacity 0.46s ease 0.22s;
+}
+
+/* Vinyl record (3-layer: disc, center logo, tonearm) on bottom-left corner.
+   flip X first so tonearm sits on the left, then rotate -0.69deg. */
+.accent-vinyl {
+  left: 8.55%;
+  top: 66.31%;
+  width: 26.81%;
+  aspect-ratio: 2346 / 1728;
+  z-index: 44;
+  filter: drop-shadow(0 8px 14px rgba(15, 6, 11, 0.38));
+  transform: translateY(12%) rotate(-0.69deg) scaleX(-1) scale(0.92);
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.28s,
+    opacity 0.42s ease 0.24s;
+}
+
+/* Tiny dark circle behind the center hole edge so rotating the slightly
+   elliptical piringan.png never reveals a gap around the stationary logo. */
+.vinyl-seam-fill {
+  position: absolute;
+  left: 50.7673%;
+  top: 53.9063%;
+  width: 21.74%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: #080808;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.vinyl-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Only piringan.png spins. Using -360deg inside scaleX(-1) makes it spin
+   clockwise visually on screen, matching a real turntable. */
+.vinyl-disc {
+  z-index: 2;
+  transform-origin: 50.7673% 53.9063%;
+  will-change: transform;
+  animation: vinylSpin 3.6s linear infinite;
+  animation-play-state: paused;
+}
+
+/* Center label stays stationary and counter-flipped so its artwork/text
+   reads left-to-right instead of mirrored. (To spin it with the disc too,
+   add `animation: vinylSpin 3.6s linear infinite;` and `animation-play-state`
+   matching .vinyl-disc.) */
+.vinyl-logo {
+  z-index: 3;
+  transform-origin: 50.7673% 53.9063%;
+  transform: scaleX(-1);
+}
+
+.vinyl-arm {
+  z-index: 4;
+}
+
+@keyframes vinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+/* Deep plum orchid spray cascading down the right edge */
+.accent-orchid {
+  left: 73.83%;
+  top: 26.55%;
+  width: 41.23%;
+  z-index: 48;
+  filter: drop-shadow(0 14px 26px rgba(12, 4, 9, 0.46));
+  transform: translateX(6%) rotate(-2.33deg) scale(0.95);
+  transition:
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.32s,
+    opacity 0.46s ease 0.28s;
+}
+
+/* Pink/blush hanging amaranthus draping over center doily & past bottom crease */
+.accent-pink {
+  left: 22.26%;
+  top: 46.85%;
+  width: 60.62%;
+  z-index: 46;
+  filter: drop-shadow(0 10px 18px rgba(24, 9, 16, 0.34));
+  transform: translateY(-5%) rotate(0deg) scale(0.95);
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.34s,
+    opacity 0.44s ease 0.30s;
+}
+
+.scene.is-assets-visible .accent-green {
+  opacity: 1;
+  transform: translateX(0%) rotate(5.12deg) scaleX(-1);
+}
+
+.scene.is-assets-visible .accent-vinyl {
+  opacity: 1;
+  transform: translateY(0%) rotate(-0.69deg) scaleX(-1) scale(1);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.accent-vinyl:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+.scene.is-assets-visible .accent-orchid {
+  opacity: 1;
+  transform: translateX(0%) rotate(-2.33deg) scale(1);
+}
+
+.scene.is-assets-visible .accent-pink {
+  opacity: 1;
+  transform: translateY(0%) rotate(0deg) scale(1);
+}
+
+/* =====================================================================
+   INTERACTIVE HOVER ("KEDUT") FOR CARD, PHOTOSTRIP & VINYL
+   .is-interactive removes entrance delay so mouse-leave returns smoothly.
+   ===================================================================== */
+.scene.is-interactive .item-card,
+.scene.is-interactive .item-photostrip,
+.scene.is-interactive .accent-vinyl {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s ease;
+}
+
+/* Card hover: subtle lift & richer shadow to signal click-to-zoom */
+.scene.is-assets-visible .item-card:hover {
+  transform: translateY(-2.2%) rotate(10.4deg) scale(1.015);
+  filter: drop-shadow(0 22px 34px rgba(12, 4, 9, 0.52));
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.35s ease;
+}
+
+/* Photostrip hover: subtle upward nudge & tilt with light spring overshoot */
+.scene.is-assets-visible .item-photostrip:hover {
+  transform: translateY(-2.4%) rotate(-1.5deg) scale(1.015);
+  filter: drop-shadow(0 16px 26px rgba(12, 4, 9, 0.48));
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.34s ease;
+}
+
+/* Vinyl hover: gentle lift, tilt & pop while keeping scaleX(-1) */
+.scene.is-assets-visible .accent-vinyl:hover {
+  transform: translateY(-4%) rotate(-4deg) scaleX(-1) scale(1.04);
+  filter: drop-shadow(0 12px 20px rgba(15, 6, 11, 0.46));
+  transition:
+    transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.34s ease;
+}
+
+/* Warm glow & spinning disc while song is playing (logo & tonearm stay still) */
+.scene.is-interactive .accent-vinyl.is-playing {
+  filter: drop-shadow(0 10px 22px rgba(233, 214, 190, 0.38));
+  animation: vinylGlow 2.4s ease-in-out infinite;
+}
+
+.accent-vinyl.is-playing .vinyl-disc {
+  animation-play-state: running;
+}
+
+@keyframes vinylGlow {
+  0%, 100% {
+    filter: drop-shadow(0 10px 18px rgba(233, 214, 190, 0.28));
+  }
+  50% {
+    filter: drop-shadow(0 12px 26px rgba(233, 214, 190, 0.52));
+  }
+}
+
+/* =====================================================================
+   CLOSING ANIMATION REVERSAL TIMINGS
+   Step A: Assets tuck back inside first when .is-assets-visible is removed (~0.42s)
+   Step B: Envelope folds shut smoothly once .is-opened is removed
+   ===================================================================== */
+.scene:not(.is-assets-visible) .accent-vinyl,
+.scene:not(.is-assets-visible) .accent-pink,
+.scene:not(.is-assets-visible) .accent-green,
+.scene:not(.is-assets-visible) .accent-orchid {
+  transition: transform 0.28s ease 0s, opacity 0.24s ease 0s;
+}
+
+.scene:not(.is-assets-visible) .item-doily {
+  transition: transform 0.32s cubic-bezier(0.45, 0, 0.75, 0.4) 0.04s, opacity 0.22s ease 0.1s;
+}
+
+.scene:not(.is-assets-visible) .item-photostrip {
+  transition: transform 0.34s cubic-bezier(0.45, 0, 0.75, 0.4) 0.05s, opacity 0.22s ease 0.12s;
+}
+
+.scene:not(.is-assets-visible) .item-card {
+  transition: transform 0.36s cubic-bezier(0.45, 0, 0.75, 0.4) 0.06s, opacity 0.22s ease 0.14s;
+}
+
+.scene:not(.is-opened) .layer-back-flap {
+  transition:
+    transform 0.36s cubic-bezier(0.45, 0, 0.75, 0.4) 0s,
+    opacity 0.14s ease 0.26s;
+}
+
+.scene:not(.is-opened) .layer-back-body,
+.scene:not(.is-opened) .layer-flap-left,
+.scene:not(.is-opened) .layer-flap-right,
+.scene:not(.is-opened) .layer-flap-bottom {
+  transition: opacity 0.24s ease 0.42s;
+}
+
+.scene:not(.is-opened) .closed-wrap {
+  transition:
+    transform 0.50s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+    visibility 0s linear 0s;
+}
+
+.scene:not(.is-opened) .closed-body {
+  transition: opacity 0.26s ease 0.14s;
+}
+
+.scene:not(.is-opened) .closed-flap {
+  transition:
+    transform 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.28s,
+    opacity 0.14s ease 0.26s;
+}
+
+
+/* =====================================================================
+   SCROLL CUE (muncul halus di bawah amplop setelah semua asset masuk)
+   ===================================================================== */
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 70;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 15px 7px;
+  appearance: none;
+  border: 1px solid rgba(252, 217, 238, 0.24);
+  border-radius: 999px;
+  background: rgba(42, 21, 33, 0.46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(252, 217, 238, 0.88);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease;
+}
+
+.scene.is-interactive .scroll-cue {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+html.is-scrolled-down .scene.is-interactive .scroll-cue,
+html.is-lightbox-open .scene.is-interactive .scroll-cue {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+}
+
+.scroll-cue:hover {
+  background: rgba(88, 49, 70, 0.72);
+}
+
+.scroll-cue:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 3px;
+}
+
+.scroll-cue-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.scroll-cue-chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.25px solid currentColor;
+  border-bottom: 1.25px solid currentColor;
+  transform: rotate(45deg);
+  animation: cueBounce 1.8s ease-in-out infinite;
+}
+
+@keyframes cueBounce {
+  0%, 100% { transform: translateY(-1px) rotate(45deg); opacity: 0.65; }
+  50% { transform: translateY(2px) rotate(45deg); opacity: 1; }
+}
+
+/* =====================================================================
+   COUNTDOWN SECTION (di bawah amplop terbuka, satu bidang datar #442536)
+   ===================================================================== */
+.countdown-section {
+  display: none;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: clamp(440px, 78svh, 760px);
+  padding:
+    clamp(72px, 12svh, 124px)
+    max(20px, env(safe-area-inset-right))
+    clamp(56px, 9svh, 96px)
+    max(20px, env(safe-area-inset-left));
+  background-color: transparent;
+  place-items: center;
+  text-align: center;
+}
+
+.countdown-section:not([hidden]) {
+  display: grid;
+}
+
+.countdown-inner {
+  width: min(100%, 660px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.countdown-section.is-visible .countdown-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.countdown-title {
+  font-family: 'Open Sans', 'Montserrat', sans-serif;
+  font-size: clamp(22px, 4.8vw, 44px);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.18;
+  color: var(--blush-ink);
+  text-transform: uppercase;
+}
+
+.countdown-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(14px, 2.8vw, 26px);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  line-height: 1.3;
+  color: var(--blush-ink);
+  text-transform: uppercase;
+  margin-top: clamp(8px, 1.8vw, 18px);
+}
+
+.countdown-grid {
+  width: min(100%, 600px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 4vw, 42px);
+  margin-top: clamp(32px, 6vw, 56px);
+}
+
+.countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.countdown-value {
+  font-family: 'Open Sans', 'Montserrat', sans-serif;
+  font-size: clamp(34px, 9.2vw, 76px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--blush-ink);
+}
+
+.countdown-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(9.5px, 1.9vw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+  color: var(--blush-ink);
+  text-transform: uppercase;
+  margin-top: clamp(14px, 2.8vw, 24px);
+}
+
+@media (max-width: 480px) {
+  .countdown-subtitle {
+    letter-spacing: 0.16em;
+  }
+
+  .countdown-grid {
+    gap: 8px;
+  }
+
+  .countdown-label {
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
+  }
+}
+
+/* =====================================================================
+   RSVP SECTION (di bawah countdown, satu bidang datar #442536)
+   Muncul hanya setelah amplop terbuka penuh.
+   ===================================================================== */
+.rsvp-section {
+  display: none;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding:
+    clamp(44px, 7svh, 80px)
+    max(24px, env(safe-area-inset-right))
+    clamp(96px, 14svh, 144px)
+    max(24px, env(safe-area-inset-left));
+  background-color: transparent;
+  place-items: center;
+}
+
+.rsvp-section:not([hidden]) {
+  display: grid;
+}
+
+.rsvp-inner {
+  width: min(100%, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.18s,
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+
+.rsvp-section.is-visible .rsvp-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rsvp-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(34px, 7vw, 48px);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  line-height: 1.1;
+  color: var(--cream);
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: clamp(28px, 5svh, 40px);
+}
+
+.rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3.6svh, 28px);
+}
+
+.rsvp-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  transition: opacity 0.25s ease;
+}
+
+.rsvp-field.is-disabled {
+  opacity: 0.42;
+}
+
+.rsvp-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.rsvp-label {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(13px, 2.5vw, 15px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  color: var(--cream);
+  padding: 0;
+}
+
+.rsvp-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 18px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid rgba(245, 238, 228, 0.56);
+  border-radius: 999px;
+  background: rgba(245, 238, 228, 0.03);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rsvp-input:hover {
+  border-color: rgba(245, 238, 228, 0.78);
+}
+
+.rsvp-input:focus-visible {
+  border-color: var(--blush-ink);
+  background: rgba(245, 238, 228, 0.06);
+  box-shadow: 0 0 0 3px rgba(252, 217, 238, 0.14);
+}
+
+.rsvp-textarea {
+  height: auto;
+  min-height: 38px;
+  max-height: 168px;
+  padding: 9px 18px;
+  border-radius: 20px;
+  resize: none;
+  overflow-y: auto;
+}
+
+.rsvp-radios {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.rsvp-radio {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.rsvp-radio input[type='radio'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  border: 0;
+}
+
+.rsvp-radio-circle {
+  position: relative;
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 238, 228, 0.62);
+  background: transparent;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rsvp-radio-circle::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--cream);
+  transform: scale(0);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rsvp-radio:hover .rsvp-radio-circle {
+  border-color: var(--cream);
+}
+
+.rsvp-radio input[type='radio']:checked + .rsvp-radio-circle {
+  border-color: var(--cream);
+}
+
+.rsvp-radio input[type='radio']:checked + .rsvp-radio-circle::after {
+  transform: scale(1);
+}
+
+.rsvp-radio input[type='radio']:focus-visible + .rsvp-radio-circle {
+  border-color: var(--blush-ink);
+  box-shadow: 0 0 0 3px rgba(252, 217, 238, 0.18);
+}
+
+.rsvp-radio-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13.5px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: var(--cream);
+}
+
+.rsvp-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rsvp-stepper-btn {
+  width: 30px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.rsvp-stepper-btn:hover:not(:disabled) {
+  background: rgba(245, 238, 228, 0.1);
+}
+
+.rsvp-stepper-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.rsvp-stepper-btn:focus-visible {
+  outline: 2px solid var(--blush-ink);
+  outline-offset: 2px;
+}
+
+.rsvp-stepper-btn:disabled {
+  cursor: not-allowed;
+}
+
+.rsvp-stepper-input {
+  width: 62px;
+  height: 34px;
+  padding: 0 8px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+  border: 1px solid rgba(245, 238, 228, 0.56);
+  border-radius: 999px;
+  background: rgba(245, 238, 228, 0.03);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rsvp-stepper-input::-webkit-inner-spin-button,
+.rsvp-stepper-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.rsvp-stepper-input:focus-visible {
+  border-color: var(--blush-ink);
+  background: rgba(245, 238, 228, 0.06);
+  box-shadow: 0 0 0 3px rgba(252, 217, 238, 0.14);
+}
+
+.rsvp-stepper-input:disabled {
+  cursor: not-allowed;
+}
+
+.rsvp-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.rsvp-submit {
+  appearance: none;
+  border: 1px solid rgba(245, 238, 228, 0.56);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 11px 32px;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.18s ease,
+    opacity 0.2s ease;
+}
+
+.rsvp-submit:hover:not(:disabled) {
+  background: rgba(88, 49, 70, 0.72);
+  border-color: var(--cream);
+}
+
+.rsvp-submit:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.rsvp-submit:focus-visible {
+  outline: 2px solid var(--blush-ink);
+  outline-offset: 3px;
+}
+
+.rsvp-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.rsvp-feedback {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12.5px;
+  font-weight: 300;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--blush-ink);
+}
+
+.rsvp-feedback.is-error {
+  color: #ffc2c2;
+}
+
+.rsvp-wishes-wrap {
+  margin-top: clamp(36px, 6svh, 52px);
+  padding-top: 26px;
+  border-top: 1px solid rgba(245, 238, 228, 0.18);
+}
+
+.rsvp-wishes-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--cream);
+  margin-bottom: 18px;
+}
+
+.rsvp-wishes-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.rsvp-wish-item {
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(245, 238, 228, 0.12);
+}
+
+.rsvp-wish-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.rsvp-wish-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.rsvp-wish-name {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--cream);
+}
+
+.rsvp-wish-badge {
+  flex-shrink: 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-muted);
+}
+
+.rsvp-wish-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12.5px;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--cream-soft);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 480px) {
+  .rsvp-inner {
+    width: min(100%, 320px);
+  }
+}
+
+/* =====================================================================
+   FULL-SCREEN INTERACTIVE ORGANZA CLOTH LIGHTBOX
+   Flat #442536 (--plum-base) backdrop keeps the sheer organza card true
+   to its intended dusty-plum tint while a Canvas 2D triangle mesh lets
+   visitors grab, fold, and drag the fabric freely across the screen.
+   ===================================================================== */
+.card-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background-color: var(--plum-base);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+
+.card-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0s;
+}
+
+.cloth-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: zoom-out;
+  opacity: 0;
+  transform: scale(0.92) rotate(2.4deg);
+  transition:
+    opacity 0.25s ease,
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.card-lightbox.is-cloth-ready .cloth-canvas {
+  opacity: 1;
+}
+
+.card-lightbox.is-open .cloth-canvas {
+  transform: scale(1) rotate(0deg);
+}
+
+.card-lightbox-reset {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 3;
+  height: 40px;
+  padding: 0 16px;
+  appearance: none;
+  border: 1px solid rgba(245, 238, 228, 0.3);
+  border-radius: 999px;
+  background: rgba(42, 21, 33, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease,
+    background 0.2s ease;
+}
+
+.card-lightbox.has-cloth-moved .card-lightbox-reset {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.card-lightbox-reset:hover {
+  background: rgba(88, 49, 70, 0.82);
+}
+
+.card-lightbox-reset:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 3px;
+}
+
+.card-lightbox-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  border: 1px solid rgba(245, 238, 228, 0.3);
+  border-radius: 50%;
+  background: rgba(42, 21, 33, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+  padding-bottom: 2px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.card-lightbox-close:hover {
+  background: rgba(88, 49, 70, 0.82);
+  transform: scale(1.06);
+}
+
+.card-lightbox-close:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 3px;
+}
+
+.card-lightbox-hint {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 238, 228, 0.62);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.card-lightbox.has-cloth-moved .card-lightbox-hint {
+  opacity: 0;
+}
+
+@media (max-width: 480px) {
+  .card-lightbox-hint {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* Fallback static image shown only until the Canvas cloth mesh is ready */
+.card-lightbox-stage {
+  pointer-events: none;
+  filter: drop-shadow(0 24px 48px rgba(15, 6, 11, 0.46));
+  transform: scale(0.9) rotate(2.4deg);
+  transition:
+    transform 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+  will-change: transform, opacity;
+}
+
+.card-lightbox.is-open .card-lightbox-stage {
+  transform: scale(1) rotate(0deg);
+}
+
+.card-lightbox.is-cloth-ready .card-lightbox-stage {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Crops only empty transparent margin around card.png (1662x2496 -> 1514x2067,
+   preserving 16px safety pad around every lace loop). */
+.card-lightbox-frame {
+  position: relative;
+  width: min(88vw, calc(86svh * 1514 / 2067));
+  aspect-ratio: 1514 / 2067;
+  overflow: hidden;
+}
+
+.card-lightbox-img {
+  position: absolute;
+  left: -4.6235%;
+  top: -11.9981%;
+  width: 109.7754%;
+  height: 120.7547%;
+  max-width: none;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+
+/* =====================================================================
+   FULL-SCREEN POLAROID COLLAGE PILE OVERLAY (32 direct PNG polaroid assets)
+   Muncul di atas bidang datar #442536 (--plum-base) saat photostrip diklik.
+   z-index: 120 agar #polaroidLightbox (z-index: 125) tampil di atasnya.
+   ===================================================================== */
+.polaroid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background-color: var(--plum-base);
+  overflow: hidden;
+  user-select: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+
+.polaroid-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s linear 0s;
+}
+
+.polaroid-overlay-reset {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 10;
+  height: 40px;
+  padding: 0 16px;
+  appearance: none;
+  border: 1px solid rgba(245, 238, 228, 0.3);
+  border-radius: 999px;
+  background: rgba(42, 21, 33, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease,
+    background 0.2s ease;
+}
+
+.polaroid-overlay.has-polaroid-moved .polaroid-overlay-reset {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.polaroid-overlay-reset:hover {
+  background: rgba(88, 49, 70, 0.82);
+}
+
+.polaroid-overlay-reset:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 3px;
+}
+
+.polaroid-overlay-hint {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 238, 228, 0.62);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.polaroid-overlay.has-polaroid-moved .polaroid-overlay-hint {
+  opacity: 0;
+}
+
+@media (max-width: 480px) {
+  .polaroid-overlay-hint {
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+  }
+}
+
+.polaroid-overlay-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  appearance: none;
+  border: 1px solid rgba(245, 238, 228, 0.3);
+  border-radius: 50%;
+  background: rgba(42, 21, 33, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+  padding-bottom: 2px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.polaroid-overlay-close:hover {
+  background: rgba(88, 49, 70, 0.82);
+  transform: scale(1.06);
+}
+
+.polaroid-overlay-close:focus-visible {
+  outline: 2px solid var(--gold-muted);
+  outline-offset: 3px;
+}
+
+.polaroid-overlay-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding:
+    max(32px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(36px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+  opacity: 0;
+  transform: scale(0.92) translateY(14px);
+  transition:
+    opacity 0.34s ease,
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.polaroid-overlay.is-open .polaroid-overlay-stage {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.polaroid-pile {
+  position: relative;
+  width: min(88vw, calc(84svh * 1802.17 / 2037.01), 760px);
+  max-height: 84svh;
+  aspect-ratio: 1802.17 / 2037.01;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.polaroid-card {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: var(--z);
+  display: block;
+  width: 15.68%;
+  aspect-ratio: 2566 / 4009;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 0;
+  line-height: 0;
+  filter: drop-shadow(0 6px 14px rgba(10, 4, 8, 0.42));
+  transform: translate(-50%, -50%) rotate(calc(var(--r) + var(--drag-tilt, 0deg)));
+  transform-origin: center center;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s ease;
+}
+
+.polaroid-card.is-clickable {
+  cursor: grab;
+}
+
+.polaroid-card.is-dragging {
+  z-index: 2000;
+  cursor: grabbing;
+  transition: none;
+  will-change: left, top, transform;
+  transform: translate(-50%, -50%) rotate(calc(var(--r) + var(--drag-tilt, 0deg))) scale(1.07);
+  filter: drop-shadow(0 20px 36px rgba(10, 4, 8, 0.58));
+}
+
+.polaroid-card.is-coasting {
+  transition: none;
+  will-change: left, top, transform;
+  filter: drop-shadow(0 12px 24px rgba(10, 4, 8, 0.48));
+}
+
+.polaroid-card.is-resetting {
+  transition:
+    left 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.35s ease;
+}
+
+.polaroid-pile.is-dragging-active .polaroid-card:not(.is-dragging) {
+  pointer-events: none;
+}
+
+.polaroid-card img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  opacity: 1;
+}
+
+.polaroid-card:focus-visible {
+  outline: 2px solid var(--blush-ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+  z-index: 1500;
+  transform: translate(-50%, -50%) rotate(var(--r)) scale(1.14);
+  filter: drop-shadow(0 16px 30px rgba(10, 4, 8, 0.56));
+}
+
+@media (hover: hover) {
+  .polaroid-pile:not(.is-dragging-active) .polaroid-card.is-clickable:not(.is-dragging):not(.is-coasting):not(.is-resetting):hover {
+    z-index: 1500;
+    transform: translate(-50%, -50%) rotate(var(--r)) scale(1.14);
+    filter: drop-shadow(0 16px 30px rgba(10, 4, 8, 0.56));
+  }
+}
+
+.polaroid-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--cream);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  line-height: 1.7;
+  user-select: text;
+}
+
+.polaroid-status-box {
+  max-width: 420px;
+  padding: 18px 22px;
+  border: 1px solid rgba(245, 238, 228, 0.28);
+  border-radius: 10px;
+  background: rgba(42, 21, 33, 0.72);
+}
+
+.polaroid-status code {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(245, 238, 228, 0.12);
+  color: var(--gold-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+/* =====================================================================
+   FULL-SCREEN POLAROID LIGHTBOX
+   ===================================================================== */
+.polaroid-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  display: grid;
+  place-items: center;
+  padding:
+    max(62px, env(safe-area-inset-top))
+    max(56px, env(safe-area-inset-right))
+    max(42px, env(safe-area-inset-bottom))
+    max(56px, env(safe-area-inset-left));
+  background: rgba(54, 28, 43, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.polaroid-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.polaroid-lightbox-counter {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  z-index: 130;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  color: rgba(245, 238, 228, 0.85);
+  pointer-events: none;
+}
+
+.polaroid-lightbox-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 130;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 238, 228, 0.32);
+  background: rgba(34, 15, 26, 0.56);
+  color: var(--cream);
+  font-size: 24px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.polaroid-lightbox-close:hover,
+.polaroid-lightbox-close:focus-visible {
+  background: rgba(245, 238, 228, 0.14);
+  border-color: rgba(245, 238, 228, 0.72);
+  transform: scale(1.06);
+  outline: none;
+}
+
+.polaroid-lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 130;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 238, 228, 0.28);
+  background: rgba(34, 15, 26, 0.5);
+  color: var(--cream);
+  font-size: 28px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.polaroid-lightbox-prev {
+  left: max(14px, env(safe-area-inset-left));
+}
+
+.polaroid-lightbox-next {
+  right: max(14px, env(safe-area-inset-right));
+}
+
+.polaroid-lightbox-nav[hidden] {
+  display: none;
+}
+
+.polaroid-lightbox-nav:hover,
+.polaroid-lightbox-nav:focus-visible {
+  background: rgba(245, 238, 228, 0.14);
+  border-color: rgba(245, 238, 228, 0.7);
+  transform: translateY(-50%) scale(1.06);
+  outline: none;
+}
+
+.polaroid-lightbox-stage {
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.polaroid-lightbox-frame {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: scale(0.92) rotate(-1.5deg);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.polaroid-lightbox.is-open .polaroid-lightbox-frame {
+  transform: scale(1) rotate(0deg);
+}
+
+.polaroid-lightbox-photo {
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  max-width: none;
+  max-height: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.polaroid-lightbox-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(82vw, 560px);
+  max-height: 82svh;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 52px rgba(10, 4, 8, 0.62));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 520px) {
+  .polaroid-pile {
+    width: min(88vw, calc(74svh * 1802.17 / 2037.01));
+  }
+
+  .polaroid-lightbox {
+    padding: 58px 18px 36px;
+  }
+
+  .polaroid-lightbox-nav {
+    width: 36px;
+    height: 36px;
+    font-size: 24px;
+    top: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    transform: none;
+  }
+
+  .polaroid-lightbox-prev {
+    left: calc(50% - 48px);
+  }
+
+  .polaroid-lightbox-next {
+    right: calc(50% - 48px);
+  }
+
+  .polaroid-lightbox-nav:hover,
+  .polaroid-lightbox-nav:focus-visible {
+    transform: scale(1.06);
+  }
+
+  .polaroid-lightbox-frame {
+    padding: 0;
+    max-width: 92vw;
+    max-height: 76svh;
+  }
+
+  .polaroid-lightbox-photo {
+    max-width: 92vw;
+    max-height: 76svh;
+  }
+
+  .polaroid-lightbox-img {
+    max-width: 86vw;
+    max-height: 74svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .vinyl-disc {
+    animation: none !important;
+  }
+}
