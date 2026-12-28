@@ -1,2 +1,0 @@
-window.POLAROID_LIST = [
-];
